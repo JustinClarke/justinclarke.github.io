@@ -25,20 +25,6 @@ export const THEME = {
   },
 } as const;
 
-export const BREAKPOINTS = {
-  sm: 640,
-  md: 768,
-  lg: 1024,
-  xl: 1280,
-} as const;
-
-export const CATEGORY_COLORS = {
-  lang: 'var(--color-acc-lang)',
-  cloud: 'var(--color-acc-cloud)',
-  bi: 'var(--color-acc-bi)',
-  creative: 'var(--color-acc-creative)',
-} as const;
-
 export const OTHER_LANGUAGES = [
   "Hola", "Bonjour", "Hallo", "Ciao", "Olá", "Привет", "你好", "こんにちは", "안녕하세요", "مرحباً", "नमस्ते",
   "Merhaba", "Xin chào", "Cześć", "Hej", "Halo", "สวัสดี", "Γειά σου", "שלום", "Namaste",
@@ -208,3 +194,325 @@ export const LINKEDIN_BANNER_COLORS = {
   },
 } as const;
 
+
+// ─── PixelScatter creature library ───────────────────────────────────────────
+// Every sprite faces RIGHT (head on the right). Top-view creatures rotate to
+// their heading, side-view ones mirror and tilt, front-view ones only lean.
+// Each letter indexes the sprite's palette; '.' is an empty cell. Frames share
+// one grid size; `motion.cycle` lists frame indices for the animation loop.
+// Eight-digit hex (alpha) marks translucent parts: fins, wings, bells.
+
+/** How a creature moves; read by components/effects/PixelScatter.tsx. */
+export interface PixelMotion {
+  /** Behaviour model. */
+  gait: 'swim' | 'pulse' | 'flutter' | 'dart' | 'hop' | 'scuttle' | 'flock';
+  /** top: rotate to heading. side: mirror + tilt. front: lean only. */
+  view: 'top' | 'side' | 'front';
+  /** Cruise speed multiplier (1 = about 40 CSS px per second). */
+  speed: number;
+  /** Max turn rate in radians per second. */
+  turn: number;
+  /** Heading wander amplitude in radians around the travel direction. */
+  wander: number;
+  /** Wander frequency (higher = twitchier). */
+  wanderRate: number;
+  /** Schooling strength, 0 = solitary. */
+  flock: number;
+  /** Animation frames per second. */
+  fps: number;
+  /** Frame indices for one animation loop. */
+  cycle: readonly number[];
+  /** Body wave amplitude in cells (scaled by the `wobble` prop / 0.8). */
+  wobble: number;
+  /** Which way the body wave displaces cells: 'y' bends a side-on body, 'x' sways hanging parts. */
+  wobbleAxis: 'x' | 'y';
+  /** Tuned default for the dropout prop. */
+  dropout: number;
+}
+
+export interface PixelSprite {
+  frames: readonly (readonly string[])[];
+  palette: Readonly<Record<string, string>>;
+  motion: PixelMotion;
+}
+
+export const PIXEL_CREATURES = {
+  koi: {
+    frames: [
+      [
+        '...........ff.....',
+        'tt......WWOOOWWW..',
+        'tTt...wwwoooowwkw.',
+        '.TTtoowwoooowwwooo',
+        '.tTtoowwoooowwwwoo',
+        '.TTtoowwoooowwwooo',
+        'tTt...wwwoooowwkw.',
+        'tt......WWOOOWWW..',
+        '...........ff.....',
+      ],
+      [
+        '.........f........',
+        'tt......WWOOOWWW..',
+        'tTt...wwwoooowwkw.',
+        '.TTtoowwoooowwwooo',
+        '.tTtoowwoooowwwwoo',
+        '.TTtoowwoooowwwooo',
+        'tTt...wwwoooowwkw.',
+        'tt......WWOOOWWW..',
+        '.........f........',
+      ],
+    ],
+    palette: { o: '#ff6a2b', O: '#c94a1c', w: '#fff4ea', W: '#d8c8bb', t: '#ffc4a0cc', T: '#ff9a66dd', f: '#ffd9bf99', k: '#14100e' },
+    motion: { gait: 'swim', view: 'top', speed: 0.9, turn: 1.6, wander: 0.7, wanderRate: 0.25, flock: 1, fps: 4, cycle: [0, 1], wobble: 1.1, wobbleAxis: 'y', dropout: 0.08 },
+  },
+  jellyfish: {
+    frames: [
+      [
+        '....pppp....',
+        '..pllllppp..',
+        '.pllppppppp.',
+        '.plpgpgpppP.',
+        'pplpggggppPP',
+        'pppppgpppPPP',
+        'PrPPrPPrPPrP',
+        '.m.nnnnn.m..',
+        'm..n.nn.n.m.',
+        'm..n..n.n..m',
+        '.m.n.n..n.m.',
+        '.m..n.n.n..m',
+        'm...n..n..m.',
+        '.m..n..n...m',
+      ],
+      [
+        '....pppp....',
+        '...plllpp...',
+        '..pllppppp..',
+        '..plpgpgpP..',
+        '..plggggpP..',
+        '..ppppgpPP..',
+        '..PrPPrPPr..',
+        '...mnnnnm...',
+        '...m.nn.m...',
+        '..m..nn..m..',
+        '...m.n.n.m..',
+        '..m..nn...m.',
+        '...m.n..m...',
+        '..m..n...m..',
+      ],
+    ],
+    palette: { p: '#d58cffdd', P: '#9b55e0dd', l: '#f4d6ffee', g: '#ff9fe0', r: '#f0c2ff', m: '#8f4fd6cc', n: '#e2a8ffcc' },
+    motion: { gait: 'pulse', view: 'front', speed: 0.7, turn: 0.5, wander: 0.5, wanderRate: 0.12, flock: 0, fps: 0, cycle: [0, 1], wobble: 1.4, wobbleAxis: 'x', dropout: 0.1 },
+  },
+  butterfly: {
+    frames: [
+      [
+        '.........BBB...',
+        '........BbyyB..',
+        '.......BbbbyB..',
+        '......BbblbbB..',
+        '..BBB.BbllbbB..',
+        '.BbybBbbllbbB.a',
+        '.BbbbBbbbbbB.a.',
+        '...kkkkkkkkh...',
+        '.BbbbBbbbbbB.a.',
+        '.BbybBbbllbbB.a',
+        '..BBB.BbllbbB..',
+        '......BbblbbB..',
+        '.......BbbbyB..',
+        '........BbyyB..',
+        '.........BBB...',
+      ],
+      [
+        '...............',
+        '...............',
+        '...............',
+        '......BbyyB....',
+        '..BBBBbbbbbB...',
+        '.BbybBbllbbB..a',
+        '.BbbbBbbbbB..a.',
+        '...kkkkkkkkh...',
+        '.BbbbBbbbbB..a.',
+        '.BbybBbllbbB..a',
+        '..BBBBbbbbbB...',
+        '......BbyyB....',
+        '...............',
+        '...............',
+        '...............',
+      ],
+      [
+        '...............',
+        '...............',
+        '...............',
+        '...............',
+        '...............',
+        '..............a',
+        '...BBbbbbB...a.',
+        '...kkkkkkkkh...',
+        '...BBbbbbB...a.',
+        '..............a',
+        '...............',
+        '...............',
+        '...............',
+        '...............',
+        '...............',
+      ],
+    ],
+    palette: { b: '#3aa8ff', B: '#123a7a', l: '#a8dcff', y: '#f4f8ff', k: '#1b1530', h: '#2b2445', a: '#6a6290' },
+    motion: { gait: 'flutter', view: 'top', speed: 0.9, turn: 3, wander: 1.1, wanderRate: 0.7, flock: 0, fps: 14, cycle: [0, 1, 2, 1], wobble: 0, wobbleAxis: 'y', dropout: 0.06 },
+  },
+  dragonfly: {
+    frames: [
+      [
+        '....www...www....',
+        '...wwWww.wwWww...',
+        '....wwWw..wwWw...',
+        '.......ww...ww...',
+        '..........ggg.ee.',
+        'GgGgGgGgGgggggeeh',
+        '..........ggg.ee.',
+        '.......ww...ww...',
+        '....wwWw..wwWw...',
+        '...wwWww.wwWww...',
+        '....www...www....',
+      ],
+      [
+        '..www....www.....',
+        '.wwWww..wwWww....',
+        '...wwWw..wwWw....',
+        '.....wwW...wwW...',
+        '..........ggg.ee.',
+        'GgGgGgGgGgggggeeh',
+        '..........ggg.ee.',
+        '.....wwW...wwW...',
+        '...wwWw..wwWw....',
+        '.wwWww..wwWww....',
+        '..www....www.....',
+      ],
+    ],
+    palette: { g: '#2fd6a3', G: '#17a27a', w: '#cfeeff80', W: '#8fc4e6a8', e: '#ff4f5e', h: '#ffd0d4' },
+    motion: { gait: 'dart', view: 'top', speed: 1.2, turn: 9, wander: 0.9, wanderRate: 0.3, flock: 0, fps: 30, cycle: [0, 1], wobble: 0.35, wobbleAxis: 'y', dropout: 0.06 },
+  },
+  frog: {
+    frames: [
+      [
+        'GgG..........G.',
+        '.GGg.......gG.G',
+        '..gGg.....gG...',
+        '...ggggggeeg...',
+        '..ggllldlgkgg..',
+        '..glldllllgggg.',
+        '..gllllllgggggg',
+        '..glldllllgggg.',
+        '..ggllldlgkgg..',
+        '...ggggggeeg...',
+        '..gGg.....gG...',
+        '.GGg.......gG.G',
+        'GgG..........G.',
+      ],
+      [
+        '...............',
+        '...............',
+        '...............',
+        'GG.....ggggee..',
+        '.GGGGgglldllgkg',
+        '.....glldlllggg',
+        '....ggllllllggg',
+        '.....glldlllggg',
+        '.GGGGgglldllgkg',
+        'GG.....ggggee..',
+        '...............',
+        '...............',
+        '...............',
+      ],
+    ],
+    palette: { g: '#58c93a', G: '#2f7a1f', l: '#b8f26b', d: '#3f9a2a', e: '#f4fff0', k: '#12200d' },
+    motion: { gait: 'hop', view: 'top', speed: 1.4, turn: 3, wander: 0.8, wanderRate: 0.2, flock: 0, fps: 0, cycle: [0, 1], wobble: 0, wobbleAxis: 'y', dropout: 0.05 },
+  },
+  crab: {
+    frames: [
+      [
+        '.cc.........cc.',
+        'cl.c.......c.lc',
+        'cccc.w...w.cccc',
+        '.cC..k...k..Cc.',
+        '...cccllcccc...',
+        '..cllccccccCc..',
+        '.cCcccccccccCc.',
+        'c.c.CCCCCCC.c.c',
+        'c..c.......c..c',
+      ],
+      [
+        '.cc.........cc.',
+        'cl.c.......c.lc',
+        'cccc.w...w.cccc',
+        '.cC..k...k..Cc.',
+        '...cccllcccc...',
+        '..cllccccccCc..',
+        '.cCcccccccccCc.',
+        '.c.cCCCCCCCc.c.',
+        '.c..c.....c..c.',
+      ],
+    ],
+    palette: { c: '#ff4b4b', C: '#b8292e', l: '#ff9a88', w: '#fff0ea', k: '#150a0a' },
+    motion: { gait: 'scuttle', view: 'front', speed: 1.3, turn: 4, wander: 0.6, wanderRate: 0.3, flock: 0, fps: 14, cycle: [0, 1], wobble: 0, wobbleAxis: 'y', dropout: 0.05 },
+  },
+  bird: {
+    frames: [
+      [
+        '...BB..........',
+        '....BBb........',
+        '.....Bbb.......',
+        '......bbb......',
+        '......bbbb.....',
+        '.......bbbb....',
+        'BB......bbbbb..',
+        '..BBbbwwwwwbkby',
+        'BB......bbbbb..',
+        '.......bbbb....',
+        '......bbbb.....',
+        '......bbb......',
+        '.....Bbb.......',
+        '....BBb........',
+        '...BB..........',
+      ],
+      [
+        '...............',
+        '...............',
+        '...............',
+        '.......BB......',
+        '.......Bbb.....',
+        '........bbb....',
+        'BB......bbbb...',
+        '..BBbbwwwwwbkby',
+        'BB......bbbb...',
+        '........bbb....',
+        '.......Bbb.....',
+        '.......BB......',
+        '...............',
+        '...............',
+        '...............',
+      ],
+      [
+        '..........BB...',
+        '.........BBb...',
+        '........Bbb....',
+        '........bbb....',
+        '.......bbbb....',
+        '.......bbbb....',
+        'BB.....bbbbb...',
+        '..BBbbwwwwwbkby',
+        'BB.....bbbbb...',
+        '.......bbbb....',
+        '.......bbbb....',
+        '........bbb....',
+        '........Bbb....',
+        '.........BBb...',
+        '..........BB...',
+      ],
+    ],
+    palette: { b: '#5cc8ff', B: '#1f6fb0', w: '#cfeeff', y: '#ffc83d', k: '#10202b' },
+    motion: { gait: 'flock', view: 'top', speed: 1.6, turn: 2.2, wander: 0.5, wanderRate: 0.2, flock: 1, fps: 9, cycle: [1, 0, 2, 0], wobble: 0, wobbleAxis: 'y', dropout: 0.05 },
+  },
+} as const satisfies Record<string, PixelSprite>;
+
+export type PixelCreatureKey = keyof typeof PIXEL_CREATURES;

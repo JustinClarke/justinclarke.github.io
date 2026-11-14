@@ -51,16 +51,6 @@ export interface CloserMetadata {
   };
 }
 
-/**
- * Quick access project definitions for navigation rows.
- */
-export interface QuickLink {
-  /** Project ID mapping to projectsData */
-  id: string;
-  /** Short label for navigation */
-  label: string;
-}
-
 // ─── PROFESSIONAL BACKGROUND TYPES ────────────────────────────────────────
 
 /**
@@ -73,24 +63,6 @@ export interface Skill {
   level: number;
   /** Comma-separated secondary technologies or specific specializations */
   sub?: string;
-}
-
-/**
- * Categorized groups of professional skills for the Expertise Pipeline.
- */
-export interface SkillGroup {
-  /** Zero-padded index for grid ordering (e.g., '01') */
-  index: string;
-  /** Skill vertical (e.g., 'Languages', 'Cloud') */
-  category: string;
-  /** High-level summary of expertise in this area */
-  description: string;
-  /** Array of nested skill entries */
-  skills: Skill[];
-  /** Color-theming key for visual differentiation */
-  colorClass: 'lang' | 'cloud' | 'bi' | 'creative';
-  /** Label for the summary count in the footer */
-  footerCountLabel: string;
 }
 
 /**
@@ -198,24 +170,3 @@ export interface Project {
   /** Full narrative case study details */
   caseStudy?: ProjectCaseStudy;
 }
-
-// ─── ANIMATION & VISUAL TYPES ─────────────────────────────────────────────
-
-/**
- * Point representation for the NetworkIllustration SVG animation.
- */
-export interface NetworkNode {
-  /** X-coordinate focal point */
-  cx: number;
-  /** Y-coordinate focal point */
-  cy: number;
-  /** Staggered animation delay */
-  delay: string;
-  /** Highlights the node for visual emphasis */
-  highlight?: boolean;
-}
-
-/**
- * Mapping of node connection indices (START_INDEX to END_INDEX).
- */
-export type NetworkConnection = [number, number];

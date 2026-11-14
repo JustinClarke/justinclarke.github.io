@@ -13,8 +13,6 @@ import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { CommandDock, SEO, GlobalSpotlight } from '@/components/layout';
 import { Analytics } from '@/components/analytics';
 import { initTooltips, debug } from '@/utils';
-import { ContactModal } from '@/components/modals';
-import { EmailModal } from '@/components/modals/EmailModal';
 import { ROUTES, type RoutePath } from '@/content/routes';
 
 // Silent-by-default logger (localStorage.debug = 'app'); see utils/debug.ts.
@@ -40,9 +38,15 @@ const OffThePaceOverview = lazy(() => import('@/pages/off-the-pace/OffThePaceOve
 const OffThePaceSource = lazy(() => import('@/pages/off-the-pace/OffThePaceSource').then(m => ({ default: m.OffThePaceSource })));
 const DataScopePage = lazy(() => import('@/pages/datascope/DataScopePage').then(m => ({ default: m.DataScopePage })));
 const LinkedinBannerPage = lazy(() => import('@/pages/LinkedinBannerPage').then(m => ({ default: m.LinkedinBannerPage })));
+const ScatterLabPage = lazy(() => import('@/pages/ScatterLab').then(m => ({ default: m.ScatterLabPage })));
 const StudioPage = lazy(() => import('@/pages/studio/StudioPage').then(m => ({ default: m.StudioPage })));
 const CrescendoPage = lazy(() => import('@/pages/studio/CrescendoPage').then(m => ({ default: m.CrescendoPage })));
 const StrokTalkPage = lazy(() => import('@/pages/studio/StrokTalkPage').then(m => ({ default: m.StrokTalkPage })));
+
+// The modals render nothing while closed, so they're split out too: this keeps
+// Radix Dialog and the contact form off the first-load critical path.
+const ContactModal = lazy(() => import('@/components/modals/ContactModal').then(m => ({ default: m.ContactModal })));
+const EmailModal = lazy(() => import('@/components/modals/EmailModal').then(m => ({ default: m.EmailModal })));
 
 // ─── Route → component map ───────────────────────────────────────────────────
 // WHICH pages exist (paths, titles, dark flag, sitemap data) lives in the
@@ -65,6 +69,7 @@ const ROUTE_COMPONENTS: Record<RoutePath, ComponentType> = {
   '/connect': ConnectPage,
   '/contact': ConnectPage, // aliasOf '/connect' renders the same page
   '/linkedin-banner': LinkedinBannerPage,
+  '/scatter-lab': ScatterLabPage,
   '/studio': StudioPage,
   '/studio/crescendo': CrescendoPage,
   '/studio/stroktalk': StrokTalkPage,
@@ -93,7 +98,8 @@ function markPreloaderComplete() {
  * once from the useState initializer; kept as a named function so a stack trace
  * points straight at "the preloader decision".
  */
-function decideInitialPreloader(isTheLongVersion: boolean, isOffThePace: boolean): boolean {
+function decideInitialPreloader(pathname: string): boolean {
+  const path = getNormalizedPathname(pathname);
   // Already finished earlier in this tab's life → never show again.
   if (preloaderComplete) {
     log('preloader: skip (already completed this session)');
@@ -102,7 +108,7 @@ function decideInitialPreloader(isTheLongVersion: boolean, isOffThePace: boolean
 
   // Deep-linking straight into a content page? Skip the intro the visitor
   // came for that page, not the homepage animation.
-  if (isTheLongVersion || isOffThePace) {
+  if (path === '/the-long-version' || path === '/f1' || path === '/off-the-pace') {
     markPreloaderComplete();
     log('preloader: skip (deep link to content page)');
     return false;
@@ -166,15 +172,9 @@ export default function App() {
   const [transitionState, setTransitionState] = useState<'idle' | 'fade-out'>('idle');
 
   const isTheLongVersion = getNormalizedPathname(displayLocation.pathname) === '/the-long-version';
-  const isOffThePace = getNormalizedPathname(displayLocation.pathname) === '/f1' || getNormalizedPathname(displayLocation.pathname) === '/off-the-pace';
 
   // Lazy initializer so the side-effecting preloader decision runs exactly once.
-  const [showPreloader, setShowPreloader] = useState(() =>
-    decideInitialPreloader(
-      getNormalizedPathname(location.pathname) === '/the-long-version',
-      getNormalizedPathname(location.pathname) === '/f1' || getNormalizedPathname(location.pathname) === '/off-the-pace'
-    ),
-  );
+  const [showPreloader, setShowPreloader] = useState(() => decideInitialPreloader(location.pathname));
 
   // Snapshot the initial decision so Effect 1's "once" logic stays correct even
   // after `showPreloader` flips to false.
@@ -227,8 +227,7 @@ export default function App() {
       setTransitionState('fade-out');
 
       // The "long version" page gets a slower, more dramatic fade.
-      const isCurrentLong = getNormalizedPathname(displayLocation.pathname) === '/the-long-version';
-      const duration = isCurrentLong ? 600 : 400; // fade-out time in ms
+      const duration = normDisp === '/the-long-version' ? 600 : 400; // fade-out time in ms
 
       const timer = setTimeout(() => {
         // Only scroll if the tab is actually visible scrolling a hidden/
@@ -312,8 +311,10 @@ export default function App() {
       {/* The modals live OUTSIDE the page so they stay mounted across navigation
           and can float above any page. They show themselves based on shared
           state from ModalProvider (see useModal). */}
-      <ContactModal />
-      <EmailModal />
+      <Suspense fallback={null}>
+        <ContactModal />
+        <EmailModal />
+      </Suspense>
     </div>
   );
 }

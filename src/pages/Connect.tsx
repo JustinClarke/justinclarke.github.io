@@ -12,32 +12,56 @@
  * The QR modal is local state here since nothing else needs it; the contact
  * modal lives in ModalProvider so App.tsx can also open it from other pages.
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Mail, Github, Calendar, ArrowRight, Download, Send, QrCode, X } from 'lucide-react';
 import { SEO } from '@/components/layout';
 import { useModal, useTheme } from '@/providers';
-import { cn, track } from '@/utils';
+import { track } from '@/utils';
 import { WindowChrome } from '@/pages/home/Hero/ui/WindowChrome';
 import { BackToTerminal, TechStack } from '@/ui';
 import { SITE, routeMeta } from '@/content';
 
+const getTealPulse = (time: number, isLight: boolean) => {
+  const pulse = Math.sin(time * 0.01);
+  if (isLight) {
+    // Pale teal wash that breathes over the white surface.
+    const lightness = 96 + pulse * 2; // 94% to 98%
+    const saturation = 45 + pulse * 15;
+    return `hsl(174, ${saturation}%, ${lightness}%)`;
+  }
+  const lightness = 3 + pulse * 3; // 0% to 6%
+  const saturation = 20 + pulse * 10; // 10% to 30%
+  return `hsl(174, ${saturation}%, ${lightness}%)`;
+};
+
 export function ConnectPage() {
   const { setIsContactModalOpen, openEmailModal } = useModal();
   const { resolvedTheme } = useTheme();
-  const [gradientHue, setGradientHue] = useState(0);
+  const isLight = resolvedTheme === 'light';
+  const mainRef = useRef<HTMLElement>(null);
+  const gradientClockRef = useRef(0);
   const [copiedToast, setCopiedToast] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
-  // Effect 1 the "breathing" background. gradientHue ticks up every 50ms;
+  // Effect 1 the "breathing" background. The clock ticks up every 50ms;
   // getTealPulse() maps it through a sine wave into a slowly pulsing HSL gradient.
-  useEffect(() => {
+  // Written straight to <main> instead of via state, so the page doesn't
+  // re-render 20 times a second; a layout effect so the first frame is painted.
+  useLayoutEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const paint = () => {
+      el.style.background = `radial-gradient(circle at 75% 25%, ${getTealPulse(gradientClockRef.current, isLight)} 0%, var(--color-surface) 100%)`;
+    };
+    paint();
     const interval = setInterval(() => {
-      setGradientHue(prev => prev + 0.4);
+      gradientClockRef.current += 0.4;
+      paint();
     }, 50);
     return () => clearInterval(interval);
-  }, []);
+  }, [isLight]);
 
   // Effect 2 the [C] shortcut copies the email. Bails when focus is in an
   // input/textarea so it doesn't swallow the keypress mid-typing.
@@ -76,19 +100,6 @@ export function ConnectPage() {
       setIsContactModalOpen(true);
     }
   }, [location, setIsContactModalOpen]);
-
-  const getTealPulse = (time: number) => {
-    const pulse = Math.sin(time * 0.01);
-    if (resolvedTheme === 'light') {
-      // Pale teal wash that breathes over the white surface.
-      const lightness = 96 + pulse * 2; // 94% to 98%
-      const saturation = 45 + pulse * 15;
-      return `hsl(174, ${saturation}%, ${lightness}%)`;
-    }
-    const lightness = 3 + pulse * 3; // 0% to 6%
-    const saturation = 20 + pulse * 10; // 10% to 30%
-    return `hsl(174, ${saturation}%, ${lightness}%)`;
-  };
 
   // Build a vCard (.vcf) entirely in-browser (Blob + object URL + hidden
   // <a download>) so the "save contact" button needs no server.
@@ -131,11 +142,9 @@ export function ConnectPage() {
       </div>
 
       <main
+        ref={mainRef}
         className="h-dvh md:min-h-screen w-full flex flex-col items-center justify-center selection:bg-brand-primary/20 relative overflow-hidden text-term-fg py-6 px-4 md:p-12 lg:p-16 animate-in fade-in duration-700"
-        style={{
-          background: `radial-gradient(circle at 75% 25%, ${getTealPulse(gradientHue)} 0%, var(--color-surface) 100%)`,
-          transition: 'background 100ms ease-out'
-        }}
+        style={{ transition: 'background 100ms ease-out' }}
       >
         {/* Background Grid Pattern */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.015] z-0 bg-[radial-gradient(var(--color-brand-primary)_1px,transparent_1px)] bg-[size:32px_32px]" />

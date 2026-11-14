@@ -20,13 +20,10 @@ export const GREEN = (a: number) => `rgba(74,222,128,${a})`;
 export const VIOLET = (a: number) => `rgba(168,85,247,${a})`;
 export const WHITE = (a: number) => `rgba(255,255,255,${a})`;
 export const BLUE = (a: number) => `rgba(59,130,246,${a})`;
-export const EMERALD = (a: number) => `rgba(16,185,129,${a})`;
 export const ORANGE = (a: number) => `rgba(251,146,60,${a})`;
 
 export const SPOTIFY = (a: number) => `rgba(29,185,84,${a})`;
 export const SPOTIFY_LIGHT = (a: number) => `rgba(74,222,128,${a})`;
-export const F1_RED = (a: number) => `rgba(255,95,87,${a})`;
-export const F1_TEAL = (a: number) => `rgba(0,200,180,${a})`;
 export const LITESTORE = (a: number) => `rgba(126,124,166,${a})`;
 export const LITESTORE_LIGHT = (a: number) => `rgba(184,182,214,${a})`;
 export const DISASTER = (a: number) => `rgba(239,68,68,${a})`;
@@ -83,7 +80,7 @@ export const DefaultIllustration: React.FC = () => {
 
 // ── [2] LiteStore Live Analytics ───────────────────────────────────
 // REWORKED: now leads with Lighthouse scores (PERF/A11Y/BEST/SEO)
-// and an Active A/B "+20.4% CVR" winner  -  matches LiteStoreWidget.
+// and an Active A/B "+20.4% CVR" winner.
 export const LiteStoreIllustration: React.FC = () => {
   const k = ns('ls');
   const pts: [number, number][] = [
@@ -184,7 +181,7 @@ export const LiteStoreIllustration: React.FC = () => {
 
 // ── [3] SQL Disaster Response Schema ───────────────────────────────
 // ENHANCED: added 7-entity count rail at top + query log preview at
-// bottom  -  matches SqlDisasterWidget's entity rail + query queue.
+// bottom.
 export const DisasterIllustration: React.FC = () => {
   const k = ns('sql');
 

@@ -139,6 +139,11 @@ export const ROUTES = [
     dark: true,
   },
   {
+    path: '/scatter-lab',
+    hidden: true,
+    dark: true,
+  },
+  {
     path: '/studio',
     title: `Studio ⋅ ${SITE.name}`,
     description: `${SITE.name} UI/UX & visual design portfolio.`,

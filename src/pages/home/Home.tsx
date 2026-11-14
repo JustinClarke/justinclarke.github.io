@@ -3,11 +3,11 @@
  * sections (featured projects, expertise pipeline, career timeline, footer).
  *
  * Fits in: rendered by App.tsx for the "/" route.
- * Note:    the drifting teal background re-renders this component ~20x/second
- *          (see the interval below). React diffs the children and finds nothing
- *          changed, so the only real DOM work each tick is the style update.
+ * Note:    the drifting teal background updates ~20x/second by writing the
+ *          style directly to <main> (see the layout effect below), so the page
+ *          tree never re-renders for it.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { Hero } from './Hero';
 import { useTheme } from '@/app/providers/ThemeProvider';
 import { SkeletonLoader } from '@/ui/SkeletonLoader';
@@ -38,44 +38,58 @@ function HomeSkeleton() {
   );
 }
 
+const getTealPulse = (time: number, isLight: boolean, alpha: number = 1) => {
+  // Math.sin turns the ever-growing clock into a smooth -1..1 wave, so
+  // lightness/saturation breathe instead of growing forever.
+  const pulse = Math.sin(time * 0.01);
+  // In light mode the same wave drives a pale mint on near-white, so the drift
+  // survives the theme flip.
+  const lightness = isLight ? 90 + pulse * 4 : 14 + pulse * 8; // dark 6–22% · light 86–94%
+  const saturation = isLight ? 62 + pulse * 15 : 40 + pulse * 15; // dark 25–55% · light 47–77%
+  return `hsla(174, ${saturation}%, ${lightness}%, ${alpha})`;
+};
+
+const driftGradient = (t: number, isLight: boolean) =>
+  `radial-gradient(circle 1400px at ${50 + Math.sin(t * 0.005) * 30}% ${50 + Math.cos(t * 0.003) * 30}%, ${getTealPulse(t, isLight, 1)} 0%, ${getTealPulse(t, isLight, 0.4)} 50%, ${getTealPulse(t, isLight, 0)} 100%)`;
+
 export function Home() {
-  // `gradientHue` isn't a hue it's an ever-growing clock the gradient maths
-  // below feeds into sin/cos to drift the background.
-  const [gradientHue, setGradientHue] = useState(0);
+  const mainRef = useRef<HTMLElement>(null);
+  // Not a hue: an ever-growing clock the gradient maths feeds into sin/cos to
+  // drift the background. A ref, not state, so it survives theme flips without
+  // re-rendering anything.
+  const driftClockRef = useRef(0);
   // Theme picks the teal palette the backdrop breathes with: dark = obsidian→teal,
   // light = pale mint wash on near-white.
   const { resolvedTheme } = useTheme();
   const isLight = resolvedTheme === 'light';
 
-  useEffect(() => {
+  // The drift ticks every 50ms. It writes background-image straight onto <main>
+  // rather than through state: a state tick here re-rendered the whole homepage
+  // tree (Hero terminal, bento grid, timeline…) 20 times a second. Layout effect
+  // so the first frame (and the frame after a theme flip) is already painted.
+  useLayoutEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const paint = () => { el.style.backgroundImage = driftGradient(driftClockRef.current, isLight); };
+    paint();
     const interval = setInterval(() => {
-      setGradientHue(prev => prev + 0.4); // Slower, continuous growth
+      driftClockRef.current += 0.4; // Slower, continuous growth
+      paint();
     }, 50);
     return () => clearInterval(interval);
-  }, []);
-
-  const getTealPulse = (time: number, alpha: number = 1) => {
-    // Math.sin turns the ever-growing clock into a smooth -1..1 wave, so
-    // lightness/saturation breathe instead of growing forever.
-    const pulse = Math.sin(time * 0.01);
-    // In light mode the same wave drives a pale mint on near-white, so the drift
-    // survives the theme flip.
-    const lightness = isLight ? 90 + pulse * 4 : 14 + pulse * 8; // dark 6–22% · light 86–94%
-    const saturation = isLight ? 62 + pulse * 15 : 40 + pulse * 15; // dark 25–55% · light 47–77%
-    return `hsla(174, ${saturation}%, ${lightness}%, ${alpha})`;
-  };
+  }, [isLight]);
 
   return (
     <main
+      ref={mainRef}
       // The drifting teal backdrop stays dark in both themes (it paints
       // --color-brand-bg, a non-flipping token). The hero terminal below is
       // theme-aware (flips light); the lower sections are still dark-designed,
       // so they're re-pinned dark via the wrapper around <React.Suspense>.
       // Inline `style` here is sanctioned: the Tailwind contract reserves it for
-      // exactly this kind of per-frame JS-computed value.
+      // JS-computed values (backgroundImage is set per tick in the effect above).
       style={{
         backgroundColor: isLight ? 'var(--color-surface)' : 'var(--color-brand-bg)',
-        backgroundImage: `radial-gradient(circle 1400px at ${50 + Math.sin(gradientHue * 0.005) * 30}% ${50 + Math.cos(gradientHue * 0.003) * 30}%, ${getTealPulse(gradientHue, 1)} 0%, ${getTealPulse(gradientHue, 0.4)} 50%, ${getTealPulse(gradientHue, 0)} 100%)`,
         transition: 'background 100ms ease-out'
       }}
     >

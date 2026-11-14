@@ -116,14 +116,14 @@ src/
 │
 ├── ui/                            Reusable primitives see table below
 ├── hooks/                         Shared hooks see list below
-├── config/                        animations (SPRINGS/EASING), constants (JS hex home)
-├── utils/                         cn, debug, metrics, scroll, tooltips, tooltipContent, track
+├── config/                        animations (EASING/PRELOADER_EXIT/HOVER), constants (JS hex home)
+├── utils/                         cn, debug, scroll, tooltips, tooltipContent, track
 ├── types/                         index.ts (shared interfaces), terminal.ts (TerminalLine)
 ├── vite-env.d.ts                  import.meta.env types (VITE_DEBUG only)
 └── index.css                      Design token system: @theme + @utility + keyframes (~2,750 ln)
 ```
 
-**Shared hooks** (`src/hooks/`): `useAIAgent` (worker chat streaming), `useFirstVisit`, `useLastFm`, `useMousePositionMotion`, `useParallax`, `useReducedMotion`, `useSpotlight`, `useTerminalBoot`, `useTerminalSession`. Theme and modal state come from providers (`useTheme`, `useModal`). `useF1Telemetry` is page-scoped lives with its consumer in `pages/home/bento/`.
+**Shared hooks** (`src/hooks/`): `useAIAgent` (worker chat streaming), `useLastFm`, `useMousePositionMotion`, `useReducedMotion`, `useSpotlight`, `useTerminalBoot`, `useTerminalSession`. Theme and modal state come from providers (`useTheme`, `useModal`). `useF1Telemetry` is page-scoped lives with its consumer in `pages/home/bento/`.
 
 ---
 
@@ -232,6 +232,7 @@ Built from `src/content/routes.ts` this is the human-readable version, and `scri
 | `/connect` | `ConnectPage` | |
 | `/contact` | `ConnectPage` | `aliasOf: '/connect'` same page, own canonical URL |
 | `/linkedin-banner` | `LinkedinBannerPage` | `hidden` excluded from injection, sitemap, screenshots |
+| `/scatter-lab` | `ScatterLabPage` | `hidden` PixelScatter demo, excluded from injection, sitemap, screenshots |
 | `/studio` | `StudioPage` | dark |
 | `/studio/crescendo` | `CrescendoPage` | dark |
 | `/studio/stroktalk` | `StrokTalkPage` | dark |

@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Home } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/utils';
 import { smoothScrollTo } from '@/utils/scroll';
-import { AIChatDrawer } from './AIChatDrawer';
 import { Typewriter } from '@/pages/home/Hero/ui/Typewriter';
 import { ThemeToggle } from '@/ui/ThemeToggle';
 import { ASSISTANT, SITE, type SiteConfig } from '@/content';
@@ -12,6 +11,11 @@ import { ASSISTANT, SITE, type SiteConfig } from '@/content';
 // Widened to the config union so the null branch stays a checked code path
 // even while this deployment has the integration switched on.
 const AI_CHAT: SiteConfig['integrations']['aiChat'] = SITE.integrations.aiChat;
+
+// Split out of the entry chunk: the drawer (and its streaming hook) mounts
+// invisible (opacity 0, no pointer events) until opened, so loading it a beat
+// after first paint is indistinguishable.
+const AIChatDrawer = lazy(() => import('./AIChatDrawer').then(m => ({ default: m.AIChatDrawer })));
 
 const DESKTOP_SUGGESTIONS = ASSISTANT.dockSuggestions.desktop;
 const MOBILE_SUGGESTIONS = ASSISTANT.dockSuggestions.mobile;
@@ -120,7 +124,11 @@ export function CommandDock() {
 
   return (
     <>
-      {AI_CHAT && <AIChatDrawer isOpen={chatOpen} onClose={() => setChatOpen(false)} />}
+      {AI_CHAT && (
+        <Suspense fallback={null}>
+          <AIChatDrawer isOpen={chatOpen} onClose={() => setChatOpen(false)} />
+        </Suspense>
+      )}
 
       <AnimatePresence>
         {isVisible && (

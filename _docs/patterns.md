@@ -70,11 +70,6 @@ A few rules I stick to:
 ### Framer Motion (`config/animations.ts`)
 
 ```typescript
-SPRINGS = {
-  soft:   { type: 'spring', stiffness: 100, damping: 20 },
-  snappy: { type: 'spring', stiffness: 300, damping: 30 },
-}
-
 EASING = {
   quintic:  [0.16, 1, 0.3, 1],   // Smooth deceleration
   smooth:   [0.22, 1, 0.36, 1],  // General smooth
@@ -85,12 +80,11 @@ EASING = {
 
 ### CSS keyframes (`index.css`)
 
-40+ keyframes covering:
+Keyframes covering:
 - **Page transitions:** `page-fade-in/out` (`translateY` ± 15px + opacity)
-- **Breathing / pulse:** `pulse-opacity`, `breathe`, `dotPulse`, `ctaGlow`
-- **Sidebar visuals:** `sbFlowDash`, `sbBreathe`, `sbFlicker`, `sbLedCascade`, `sbScanX`, `sbBarPulse`
-- **Special effects:** `scanline`, `shimmer`, `floatOrb`, `travelLight`, `vinylSpin`, `skill-pill-glow`
-- **CSS scroll-driven:** `parallax-slow` / `parallax-fast` via `animation-timeline: scroll()`
+- **Breathing / pulse:** `pulse-opacity`, `breathe`, `dotPulse`
+- **Sidebar visuals:** `sbFlowDash`, `sbBreathe`, `sbFlicker`
+- **Special effects:** `scanline`, `shimmer`, `floatOrb`
 
 ### CSS Grid accordion
 

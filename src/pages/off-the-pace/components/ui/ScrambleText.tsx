@@ -2,8 +2,7 @@
  * ScrambleText reveals a word with a "decoding" effect: random characters that
  * resolve left-to-right into the real text whenever `isHovered` is true.
  *
- * Fits in: the label inside Off The Pace CTA buttons (ActionButtons,
- *          ProjectHero). The parent owns the hover boolean and passes it in.
+ * Fits in: the label inside Off The Pace CTA buttons (ProjectHero, SplitHero). The parent owns the hover boolean and passes it in.
  * Note:    Purely visual - the underlying `text` prop is always what is read by
  *          screen readers via the resolved final string.
  */

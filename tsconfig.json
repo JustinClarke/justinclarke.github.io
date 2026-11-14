@@ -26,13 +26,11 @@
       "@/types/*": ["./src/types/*"],
       "@/components": ["./src/components"],
       "@/components/*": ["./src/components/*"],
-      "@/modals": ["./src/components/modals"],
       "@/modals/*": ["./src/components/modals/*"],
       "@/providers": ["./src/app/providers"],
       "@/providers/*": ["./src/app/providers/*"],
       "@/content": ["./src/content/index"],
       "@/content/*": ["./src/content/*"],
-      "@/pages": ["./src/pages/index"],
       "@/pages/*": ["./src/pages/*"],
       "@/*": ["./src/*"]
     }, 

@@ -42,10 +42,15 @@ export default defineConfig(() => {
       reportCompressedSize: false, // Faster builds
       rollupOptions: {
         output: {
+          // Long-lived vendor chunks so an app deploy doesn't bust their cache.
+          // 'react-dom/client' is listed separately because it is its own module
+          // (main.tsx imports it), not a dependency of the 'react-dom' entry.
+          // lucide-react is deliberately absent: its per-icon modules then ship
+          // with the chunk that uses them instead of all ~80 icons up front.
           manualChunks: {
-            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-react': ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
             'vendor-animation': ['framer-motion'],
-            'vendor-ui': ['lucide-react', '@radix-ui/react-dialog'],
+            'vendor-ui': ['@radix-ui/react-dialog'],
           }
         }
       }
