@@ -43,11 +43,6 @@ const StudioPage = lazy(() => import('@/pages/studio/StudioPage').then(m => ({ d
 const CrescendoPage = lazy(() => import('@/pages/studio/CrescendoPage').then(m => ({ default: m.CrescendoPage })));
 const StrokTalkPage = lazy(() => import('@/pages/studio/StrokTalkPage').then(m => ({ default: m.StrokTalkPage })));
 
-// The modals render nothing while closed, so they're split out too: this keeps
-// Radix Dialog and the contact form off the first-load critical path.
-const ContactModal = lazy(() => import('@/components/modals/ContactModal').then(m => ({ default: m.ContactModal })));
-const EmailModal = lazy(() => import('@/components/modals/EmailModal').then(m => ({ default: m.EmailModal })));
-
 // ─── Route → component map ───────────────────────────────────────────────────
 // WHICH pages exist (paths, titles, dark flag, sitemap data) lives in the
 // content/routes.ts manifest; this map only says which component renders each
@@ -308,13 +303,6 @@ export default function App() {
           </Suspense>
         </main>
       </div>
-      {/* The modals live OUTSIDE the page so they stay mounted across navigation
-          and can float above any page. They show themselves based on shared
-          state from ModalProvider (see useModal). */}
-      <Suspense fallback={null}>
-        <ContactModal />
-        <EmailModal />
-      </Suspense>
     </div>
   );
 }

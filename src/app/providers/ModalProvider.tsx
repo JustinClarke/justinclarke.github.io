@@ -4,11 +4,22 @@
  *
  * Fits in: one of the providers in RootProviders, so it sits above every page.
  *          Any component can open/close a modal via the useModal() hook.
- * Note:    the modals themselves (<ContactModal/>, <EmailModal/>) are rendered
- *          once in App.tsx; they read this state to decide whether to show.
+ * Note:    each dialog loads on first use and stays mounted across navigation.
  */
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, lazy, Suspense, useContext, useReducer, ReactNode } from 'react';
 import { track } from '@/utils';
+
+const ContactModal = lazy(() => import('@/components/modals/ContactModal').then(m => ({ default: m.ContactModal })));
+const EmailModal = lazy(() => import('@/components/modals/EmailModal').then(m => ({ default: m.EmailModal })));
+
+// A closed dialog stays mounted so it can finish its exit animation and
+// restore body scrolling. An unopened one shouldn't trigger a download.
+type ModalState = 'unopened' | 'open' | 'closed';
+
+function setVisibility(state: ModalState, open: boolean): ModalState {
+  if (open) return 'open';
+  return state === 'unopened' ? 'unopened' : 'closed';
+}
 
 interface ModalContextType {
   isContactModalOpen: boolean;
@@ -25,8 +36,8 @@ interface ModalContextType {
 const ModalContext = createContext<ModalContextType | undefined>(undefined);
 
 export const ModalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [contact, setIsContactModalOpen] = useReducer(setVisibility, 'unopened');
+  const [email, setIsEmailModalOpen] = useReducer(setVisibility, 'unopened');
 
   // Record open events so reach-out frequency shows up in analytics.
   const openContactModal = () => { track('contact-open'); setIsContactModalOpen(true); };
@@ -37,16 +48,18 @@ export const ModalProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   return (
     <ModalContext.Provider
       value={{
-        isContactModalOpen,
+        isContactModalOpen: contact === 'open',
         setIsContactModalOpen,
         openContactModal,
         closeContactModal,
-        isEmailModalOpen,
+        isEmailModalOpen: email === 'open',
         openEmailModal,
         closeEmailModal,
       }}
     >
       {children}
+      {contact !== 'unopened' && <Suspense fallback={null}><ContactModal /></Suspense>}
+      {email !== 'unopened' && <Suspense fallback={null}><EmailModal /></Suspense>}
     </ModalContext.Provider>
   );
 };

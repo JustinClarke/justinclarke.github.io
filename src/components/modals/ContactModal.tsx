@@ -1,7 +1,7 @@
 /**
  * ContactModal the popup dialog that holds the contact form and sends it.
  *
- * Fits in: mounted once in App.tsx; opens when the shared modal state flips on.
+ * Fits in: ModalProvider mounts it on the first request to open the form.
  * Note:    this component owns the NETWORK side (submit to web3forms + the
  *          idle/loading/success/error status); ContactForm owns the fields and
  *          validation. Splitting them keeps each piece small.
